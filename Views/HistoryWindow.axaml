@@ -1,0 +1,80 @@
+<atom:Window xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:vm="using:BaseOnLine.ViewModels"
+             x:Class="BaseOnLine.Views.HistoryWindow"
+             x:DataType="vm:HistoryViewModel"
+             Title="计算历史记录"
+             Width="1200"
+             Height="700"
+             WindowStartupLocation="CenterScreen">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+
+        <!-- 搜索栏 -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0 0 0 15">
+            <TextBox Text="{Binding SearchKeyword}"
+                    Width="300"
+                    Watermark="搜索名称或描述..."/>
+            <atom:Button Command="{Binding SearchCommand}">搜索</atom:Button>
+            <atom:Button Command="{Binding RefreshCommand}">刷新</atom:Button>
+        </StackPanel>
+
+        <!-- 历史记录列表 -->
+        <DataGrid x:Name="HistoryDataGrid"
+                  Grid.Row="1"
+                  ItemsSource="{Binding HistoryRecords}"
+                  SelectedItem="{Binding SelectedRecord}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  GridLinesVisibility="All">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60"/>
+                <DataGridTextColumn Header="名称" Binding="{Binding CalculationName}" Width="150"/>
+                <DataGridTextColumn Header="创建时间" Binding="{Binding CreatedAt, StringFormat='yyyy-MM-dd HH:mm'}" Width="150"/>
+                <DataGridTextColumn Header="平移X" Binding="{Binding TranslationX, StringFormat=F3}" Width="80"/>
+                <DataGridTextColumn Header="平移Y" Binding="{Binding TranslationY, StringFormat=F3}" Width="80"/>
+                <DataGridTextColumn Header="平移Z" Binding="{Binding TranslationZ, StringFormat=F3}" Width="80"/>
+                <DataGridTextColumn Header="旋转X" Binding="{Binding RotationX, StringFormat=F3}" Width="80"/>
+                <DataGridTextColumn Header="旋转Y" Binding="{Binding RotationY, StringFormat=F3}" Width="80"/>
+                <DataGridTextColumn Header="旋转Z" Binding="{Binding RotationZ, StringFormat=F3}" Width="80"/>
+
+                <DataGridTemplateColumn Header="操作" Width="150">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <atom:Button Click="OnEditClicked"
+                                            Tag="{Binding}"
+                                            Width="60">
+                                    编辑
+                                </atom:Button>
+                                <atom:Button Command="{Binding $parent[DataGrid].((vm:HistoryViewModel)DataContext).DeleteRecordCommand}"
+                                            CommandParameter="{Binding}"
+                                            Width="60">
+                                    删除
+                                </atom:Button>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- 分页控件 -->
+        <StackPanel Grid.Row="2"
+                   Orientation="Horizontal"
+                   HorizontalAlignment="Center"
+                   Spacing="10"
+                   Margin="0 15 0 0">
+            <atom:Button Command="{Binding PreviousPageCommand}">上一页</atom:Button>
+            <atom:TextBlock Text="{Binding CurrentPage}" VerticalAlignment="Center"/>
+            <atom:TextBlock Text="/" VerticalAlignment="Center"/>
+            <atom:TextBlock Text="{Binding PageCount}" VerticalAlignment="Center"/>
+            <atom:Button Command="{Binding NextPageCommand}">下一页</atom:Button>
+            <atom:TextBlock Text="{Binding TotalCount, StringFormat='共 {0} 条记录'}"
+                      VerticalAlignment="Center"
+                      Margin="20 0 0 0"/>
+        </StackPanel>
+
+    </Grid>
+</atom:Window>
